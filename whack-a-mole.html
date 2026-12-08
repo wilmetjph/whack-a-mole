@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+        }
+        #container {
+            height: 500px;
+            width: 500px;
+            border: 4px solid violet;
+            border-radius: 15px;
+        }
+        #tab {
+            height: 100%;
+            width: 100%;
+        }
+        #score {
+            border-radius: 15px;
+            width: 150px;
+            background-color: violet;
+            text-align: center;
+        }
+        @media (max-width: 700px) {
+            #container {
+                height: 300px;
+                width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1 id="score">Score: </h1>
+    <div id="container">
+        <table id="tab">
+        </table>
+    </div>
+    <script>
+        const table = document.querySelector('#tab');
+        const nb_rows = 4;
+        const nb_cols = 4;
+        let previousCell;
+        let selectedCell;
+        
+        for (let i=0; i<nb_rows; i++) {
+            let tr = document.createElement('tr');
+            for (let j=0; j<nb_cols; j++) {
+                const cell = document.createElement('td');
+                cell.style.backgroundColor = 'lightgrey';
+                cell.style.borderRadius = '5px';
+                cell.style.cursor = 'pointer';
+                tr.append(cell);
+            }
+            tab.append(tr);
+        }
+        function getRandomInt(max) {
+            return Math.floor(Math.random()*max);
+        }
+
+        const score = document.querySelector('h1'); 
+        let nbScore = document.createElement('span');
+        let count = 0;
+        score.append(nbScore);
+
+        let intervalId = setInterval(() => {
+            if (previousCell) {
+                previousCell.style.backgroundImage = "";
+            }
+
+            selectedCell = table.rows[getRandomInt(nb_rows)].cells[getRandomInt(nb_cols)];
+            selectedCell.style.backgroundImage = "url('./Taupe.png')";
+            selectedCell.style.backgroundSize = "contain";
+            selectedCell.style.backgroundRepeat = "no-repeat";
+            selectedCell.style.backgroundPosition = "center";
+
+            selectedCell.addEventListener('click', (event) => {
+                if (event.target) {
+                    count++;
+                    nbScore.textContent = count.toString();
+                }
+            })
+
+            if (count === 10) {
+                alert('Congrats ! You won 10 times !');
+                clearInterval(intervalId);
+            }
+
+            previousCell = selectedCell;
+
+        }, 1000);
+
+    </script>
+</body>
+</html>
