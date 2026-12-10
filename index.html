@@ -3,79 +3,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Tape-taupe</title>
     <style>
         body {
             display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            gap: 15px;
             justify-content: center;
             align-items: center;
+            min-height: 100vh;
+            background-color: #F7F3FA;
+            color: #452750;
+            font-family: Arial, sans-serif;
         }
-        #container {
-            height: 500px;
-            width: 500px;
-            border: 4px solid violet;
-            border-radius: 15px;
+        main {
+            width: 50%;
+            margin: 0 auto;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
-        #tab {
-            height: 100%;
+        h1, h2 {
+            margin: 10px;
+        }
+        #scoreboard {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
             width: 100%;
         }
-        #score {
+        .score-container {
+            background-color: white;
             border-radius: 15px;
-            width: 150px;
-            background-color: violet;
             text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 10px 0;
+        }
+        h3, p {
+            margin: 5px;
+        }
+        h2, h3 {
+            font-weight: normal;
+        }
+        #score, #time {
+            font-weight: bold;
+            font-size: 35px;
+        }
+        #table {
+            width:100%;
+            height: 400px;
+            border-spacing: 8px;
+        }
+        #button-replay {
+            width: 100%;
+            background-color: #80539B;
+            color: white;
+            height: 50px;
+            border-radius: 15px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+        #button-replay:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        #button-replay:enabled:hover {
+            background-color: #5b21b6;
+        }
+        @media (min-width: 1000px) {
+            main {
+                max-width: 600px;
+            }
+            #table {
+                height: 500px;
+            }
         }
         @media (max-width: 700px) {
-            #container {
-                height: 300px;
-                width: 300px;
+            main {
+                width: 80%;
             }
         }
     </style>
 </head>
 <body>
-    <h1 id="score">Score: </h1>
-    <div id="container">
-        <table id="tab">
-        </table>
-    </div>
+    <main>
+        <h1>Tape-taupe</h1>
+        <h2>Attrape la taupe le plus vite possible !</h2>
+        <div id="scoreboard">
+            <div class="score-container">
+                <h3>SCORE</h3>
+                <p id="score"></p> 
+            </div>
+            <div class="score-container">
+                <h3>TEMPS RESTANT</h3>
+                <p id="time"></p> 
+            </div>
+        </div>
+        <div id="game">
+            <table id="table">
+            </table>
+        </div>
+        <button id="button-replay">Rejouer</button>
+    </main>
+
     <script>
-        const table = document.querySelector('#tab');
-        const nb_rows = 4;
-        const nb_cols = 4;
-        let previousCell;
-        let selectedCell;
+        const table = document.querySelector('#table');
+        const NB_ROWS = 4;
+        const NB_COLS = 4;
         
-        for (let i=0; i<nb_rows; i++) {
+        // Création de la table de jeu
+        for (let i=0; i<NB_ROWS; i++) {
             let tr = document.createElement('tr');
-            for (let j=0; j<nb_cols; j++) {
+            for (let j=0; j<NB_COLS; j++) {
                 const cell = document.createElement('td');
-                cell.style.backgroundColor = 'lightgrey';
-                cell.style.borderRadius = '5px';
+                cell.style.backgroundColor = '#E7DCEF';
+                cell.style.borderRadius = '15px';
                 cell.style.cursor = 'pointer';
                 tr.append(cell);
             }
-            tab.append(tr);
+            table.append(tr);
         }
+
+        let selectedCell = table.rows[0].cells[0];
+        let previousCell;
+        let cellsTable = [selectedCell];
+        
+        let score = document.querySelector('#score'); 
+        let scoreCount = 0;
+        score.textContent = scoreCount;
+        
+        let time = document.querySelector('#time');
+        let timeCount = 30;
+        time.textContent = timeCount;
+
+        const button = document.querySelector('#button-replay');
+        button.disabled = true;
+
+        // Génération d'un nombre aléatoire
         function getRandomInt(max) {
             return Math.floor(Math.random()*max);
         }
-
-        const score = document.querySelector('h1'); 
-        let nbScore = document.createElement('span');
-        let count = 0;
-        score.append(nbScore);
-
-        let intervalId = setInterval(() => {
+        
+        // Création du jeu
+        function playGame () {
             if (previousCell) {
                 previousCell.style.backgroundImage = "";
             }
 
-            selectedCell = table.rows[getRandomInt(nb_rows)].cells[getRandomInt(nb_cols)];
+            while(cellsTable.includes(selectedCell) && cellsTable.length < 16) {
+                selectedCell = table.rows[getRandomInt(NB_ROWS)].cells[getRandomInt(NB_COLS)];
+            }
+
+            cellsTable.push(selectedCell);
             selectedCell.style.backgroundImage = "url('./Taupe.png')";
             selectedCell.style.backgroundSize = "contain";
             selectedCell.style.backgroundRepeat = "no-repeat";
@@ -83,19 +163,46 @@
 
             selectedCell.addEventListener('click', (event) => {
                 if (event.target) {
-                    count++;
-                    nbScore.textContent = count.toString();
+                    scoreCount++;
                 }
             })
+            score.textContent = scoreCount;
 
-            if (count === 10) {
-                alert('Congrats ! You won 10 times !');
+            timeCount--;
+            time.textContent = timeCount;
+
+            if (timeCount===0) {
+                alert('Time is over ...');
+                button.disabled = false;
+                clearInterval(intervalId);
+            } else if (scoreCount === 5) {
+                alert('Congrats ! You won 5 times !');
+                button.disabled = false;
                 clearInterval(intervalId);
             }
 
             previousCell = selectedCell;
 
-        }, 1000);
+            if (cellsTable.length===16) {
+                cellsTable = [];
+                do {
+                    selectedCell = table.rows[getRandomInt(NB_ROWS)].cells[getRandomInt(NB_COLS)];
+                } while(selectedCell===previousCell);
+            }
+
+        }
+
+        // Lancement du jeu
+        let intervalId = setInterval(playGame, 1000);
+
+        // Reprise du jeu
+        button.addEventListener('click', () => {    
+            timeCount = 30;
+            time.textContent = timeCount;
+            scoreCount = 0;
+            score.textContent = scoreCount;
+            intervalId = setInterval(playGame, 1000);
+        })
 
     </script>
 </body>
