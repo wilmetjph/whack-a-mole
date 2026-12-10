@@ -109,6 +109,7 @@
 
     <script>
         const table = document.querySelector('#table');
+        const button = document.querySelector('#button-replay');
         const NB_ROWS = 4;
         const NB_COLS = 4;
         
@@ -137,17 +138,17 @@
         let timeCount = 30;
         time.textContent = timeCount;
 
-        const button = document.querySelector('#button-replay');
-
         // Génération d'un nombre aléatoire
         function getRandomInt(max) {
             return Math.floor(Math.random()*max);
         }
 
-        function gainPoints() {
-            scoreCount++;
-            score.textContent = scoreCount;
-        }
+        table.addEventListener('click', (event) => {
+            if (event.target.style.backgroundImage === 'url("img/Taupe.png")') {
+                scoreCount++;
+                score.textContent = scoreCount;
+            }
+        });
         
         // Création du jeu
         function playGame () {
@@ -155,7 +156,6 @@
 
             if (previousCell) {
                 previousCell.style.backgroundImage = "";
-                previousCell.removeEventListener('click', gainPoints);
             }
 
             while(cellsTable.includes(selectedCell) && cellsTable.length < 16) {
@@ -167,8 +167,6 @@
             selectedCell.style.backgroundSize = "contain";
             selectedCell.style.backgroundRepeat = "no-repeat";
             selectedCell.style.backgroundPosition = "center";
-
-            selectedCell.addEventListener('click', gainPoints);
 
             timeCount--;
             time.textContent = timeCount;
