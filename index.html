@@ -138,17 +138,24 @@
         time.textContent = timeCount;
 
         const button = document.querySelector('#button-replay');
-        button.disabled = true;
 
         // Génération d'un nombre aléatoire
         function getRandomInt(max) {
             return Math.floor(Math.random()*max);
         }
+
+        function gainPoints() {
+            scoreCount++;
+            score.textContent = scoreCount;
+        }
         
         // Création du jeu
         function playGame () {
+            button.disabled = true;
+
             if (previousCell) {
                 previousCell.style.backgroundImage = "";
+                previousCell.removeEventListener('click', gainPoints);
             }
 
             while(cellsTable.includes(selectedCell) && cellsTable.length < 16) {
@@ -161,35 +168,29 @@
             selectedCell.style.backgroundRepeat = "no-repeat";
             selectedCell.style.backgroundPosition = "center";
 
-            selectedCell.addEventListener('click', (event) => {
-                if (event.target) {
-                    scoreCount++;
-                }
-            })
-            score.textContent = scoreCount;
+            selectedCell.addEventListener('click', gainPoints);
 
             timeCount--;
             time.textContent = timeCount;
 
-            if (timeCount===0) {
-                alert('Time is over ...');
-                button.disabled = false;
-                clearInterval(intervalId);
-            } else if (scoreCount === 5) {
-                alert('Congrats ! You won 5 times !');
-                button.disabled = false;
-                clearInterval(intervalId);
-            }
-
             previousCell = selectedCell;
 
+            if (timeCount===0) {
+                clearInterval(intervalId);
+                alert('Time is over ...');
+                button.disabled = false;
+            } else if (scoreCount === 5) {
+                clearInterval(intervalId);
+                alert('Congrats ! You won 5 times !');
+                button.disabled = false;
+            } 
+            
             if (cellsTable.length===16) {
                 cellsTable = [];
                 do {
                     selectedCell = table.rows[getRandomInt(NB_ROWS)].cells[getRandomInt(NB_COLS)];
                 } while(selectedCell===previousCell);
             }
-
         }
 
         // Lancement du jeu
@@ -197,6 +198,8 @@
 
         // Reprise du jeu
         button.addEventListener('click', () => {    
+            selectedCell = table.rows[0].cells[0];
+            cellsTable = [selectedCell];
             timeCount = 30;
             time.textContent = timeCount;
             scoreCount = 0;
